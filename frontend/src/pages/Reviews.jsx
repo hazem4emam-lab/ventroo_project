@@ -1,3 +1,5 @@
+// Use case: Reviews & ratings — implemented by Anas Ahmed Seheri
+
 import { useEffect, useState } from "react";
 const BASE = "http://localhost:3000/api";
 function Reviews() {

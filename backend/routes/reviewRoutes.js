@@ -1,3 +1,5 @@
+// Use case: Reviews & ratings — implemented by Anas Ahmed Seheri
+
 import { Router } from "express";
 import { protect, requireRole } from "../middleware/authMiddleware.js";
 import { listProfessionalReviews, myReviews, createReview, updateReview, deleteReview } from "../controllers/reviewController.js";
