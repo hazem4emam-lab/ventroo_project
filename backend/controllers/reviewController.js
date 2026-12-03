@@ -1,3 +1,5 @@
+// Use case: Reviews & ratings — implemented by Anas Ahmed Seheri
+
 import mongoose from "mongoose";
 import Review from "../models/Review.js";
 import ServiceRequest from "../models/ServiceRequest.js";

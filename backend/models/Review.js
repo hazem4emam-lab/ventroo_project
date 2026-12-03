@@ -1,3 +1,5 @@
+// Use case: Reviews & ratings — implemented by Anas Ahmed Seheri
+
 import mongoose from "mongoose";
 const reviewSchema = new mongoose.Schema({
   customer: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
