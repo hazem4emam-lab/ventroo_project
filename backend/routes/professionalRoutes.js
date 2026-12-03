@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { protect, requireRole } from "../middleware/authMiddleware.js";
+import { listProfessionals, getProfessional, myProfile, saveProfile, removeProfile } from "../controllers/professionalController.js";
+const router = Router();
+router.get("/", listProfessionals);
+router.get("/mine", protect, requireRole("professional"), myProfile);
+router.put("/mine", protect, requireRole("professional"), saveProfile);
+router.delete("/mine", protect, requireRole("professional"), removeProfile);
+router.get("/:id", getProfessional);
+export default router;
