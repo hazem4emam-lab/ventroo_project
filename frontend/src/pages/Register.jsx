@@ -49,7 +49,7 @@ function Register() {
   }
 
   return (
-    <div className="auth-page">
+    <div className="auth-page register-page">
       <main className="auth-card">
         <Link className="auth-brand" to="/">🔧 Ventro</Link>
         <h2>Create your account</h2>

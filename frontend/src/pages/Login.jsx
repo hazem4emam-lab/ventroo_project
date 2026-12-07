@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
@@ -20,27 +19,20 @@ function Login() {
         "http://localhost:3000/api/auth/login",
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password }),
         }
       );
 
       const data = await response.json();
-
       if (!response.ok) {
         setMessage(data.message || "Login failed");
         return;
       }
 
       sessionStorage.setItem("token", data.token);
-      sessionStorage.setItem(
-        "user",
-        JSON.stringify(data.user)
-      );
-
-      navigate("/dashboard");
+      sessionStorage.setItem("user", JSON.stringify(data.user));
+      navigate("/dashboard", { replace: true });
     } catch {
       setMessage("Cannot connect to the server");
     } finally {
@@ -49,10 +41,11 @@ function Login() {
   }
 
   return (
-    <div className="auth-page">
+    <div className="auth-page login-page">
       <main className="auth-card">
-        <h1>🔧 Ventro</h1>
-
+        <Link className="auth-brand" to="/">🔧 Ventro</Link>
+        <h2>Welcome back</h2>
+        <p>Log in to continue with your Ventro account.</p>
 
         <form onSubmit={handleSubmit}>
           <label htmlFor="email">Email Address</label>
@@ -82,12 +75,8 @@ function Login() {
 
         {message && <p role="alert">{message}</p>}
 
-        <p>
-          Don't have an account?{" "}
-          <Link to="/register">Register here</Link>
-        </p>
-
-        <Link to="/">← Back to Home</Link>
+        <p>Don't have an account? <Link to="/get-started">Get started</Link></p>
+        <Link className="auth-back" to="/">← Back to Home</Link>
       </main>
     </div>
   );

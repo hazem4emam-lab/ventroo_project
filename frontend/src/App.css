@@ -197,3 +197,66 @@ a.dashboard-card:hover { border-color: var(--blue); transform: translateY(-2px);
   .service-grid { grid-template-columns: 1fr; }
   .auth-card { padding: 25px; }
 }
+
+
+/* ==============================================
+   VENTRO – THREE SEPARATE PHOTO BACKGROUNDS
+   Home: 11.png | Registration: 22 | Login: 33
+   ============================================== */
+
+/* Home photo is restricted to hero so services stay readable. */
+.home-page .hero-section {
+  min-height: min(76vh, 690px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image:
+    linear-gradient(100deg, rgba(7, 17, 37, 0.80), rgba(9, 28, 58, 0.56)),
+    url("./assets/home-bg.png");
+  background-size: cover;
+  background-position: center 48%;
+  background-repeat: no-repeat;
+}
+
+.home-page .hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* Distinct full-screen photos for registration and login. */
+.auth-page.register-page {
+  background-image:
+    linear-gradient(rgba(8, 21, 43, 0.36), rgba(8, 21, 43, 0.54)),
+    url("./assets/register-bg.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.auth-page.login-page {
+  background-image:
+    linear-gradient(rgba(8, 21, 43, 0.36), rgba(8, 21, 43, 0.56)),
+    url("./assets/login-bg.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* White glass-like form cards retain readability on colorful photos. */
+.auth-page.register-page .auth-card,
+.auth-page.login-page .auth-card {
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 24px 68px rgba(6, 19, 38, 0.35);
+}
+
+@media (max-width: 650px) {
+  .home-page .hero-section {
+    min-height: 600px;
+    background-position: 52% center;
+  }
+  .auth-page.register-page,
+  .auth-page.login-page {
+    background-position: center;
+    padding: 22px 14px;
+  }
+}

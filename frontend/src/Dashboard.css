@@ -1,0 +1,239 @@
+/* Ventro — premium dashboard styling. Imported AFTER App.css. */
+.ventro-dashboard-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 15% 9%, rgba(65, 139, 249, .17), transparent 42%),
+    radial-gradient(ellipse at 90% 15%, rgba(95, 172, 250, .15), transparent 35%),
+    radial-gradient(ellipse at 65% 90%, rgba(133, 177, 248, .13), transparent 45%),
+    linear-gradient(130deg, #edf5ff 0%, #f6f9ff 52%, #e8f1ff 100%);
+}
+
+.ventro-topbar {
+  min-height: 69px;
+  background: #0c1e3c;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: 0 6px 22px rgba(13, 42, 83, .06);
+}
+.ventro-topbar .site-logo {
+  letter-spacing: -.5px;
+  color: #fff;
+}
+.ventro-topbar .site-logo:hover { color: #d5e7ff; }
+.ventro-topbar .topbar-role {
+  color: #d1e5ff;
+  background: rgba(255, 255, 255, .09);
+  border: 1px solid rgba(255, 255, 255, .11);
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 999px;
+}
+.ventro-topbar .topbar-logout {
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 10px;
+  background: rgba(255,255,255,.08);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 17px;
+  cursor: pointer;
+}
+.ventro-topbar .topbar-logout:hover { background: #1769e0; }
+.ventro-topbar .topbar-logout:focus-visible,
+.ventro-feature-card:focus-visible {
+  outline: 3px solid #75b9ff;
+  outline-offset: 3px;
+}
+
+.ventro-dashboard-page {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 48px) 24px 80px;
+  text-align: left;
+}
+.ventro-welcome {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  min-height: 233px;
+  align-items: center;
+  color: #fff;
+  border-radius: 26px;
+  padding: clamp(27px, 4vw, 45px);
+  background: linear-gradient(111deg, #112e59 0%, #154b8e 62%, #267ccf 100%);
+  box-shadow: 0 20px 42px rgba(20, 67, 133, .19);
+}
+.ventro-welcome.welcome-professional {
+  background: linear-gradient(111deg, #12294d 0%, #17417b 57%, #2b6ba9 100%);
+}
+.ventro-welcome::before {
+  content: "";
+  position: absolute;
+  height: 350px;
+  width: 350px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.11), transparent 68%);
+  right: -65px;
+  top: -150px;
+  pointer-events: none;
+}
+.ventro-welcome::after {
+  content: "";
+  position: absolute;
+  height: 230px;
+  width: 230px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.12);
+  right: -65px;
+  bottom: -155px;
+  pointer-events: none;
+}
+.ventro-welcome-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+}
+.ventro-welcome-kicker {
+  display: inline-block;
+  color: #a4d9ff;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  margin-bottom: 18px;
+}
+.ventro-welcome h1,
+.ventro-dashboard-page .ventro-welcome h1 {
+  color: #fff;
+  font-size: clamp(28px, 4vw, 41px);
+  font-weight: 850;
+  letter-spacing: -1.3px;
+  line-height: 1.22;
+  margin: 0 0 14px;
+}
+.ventro-welcome p {
+  color: #e1ecff;
+  max-width: 730px;
+  font-size: clamp(14px, 1.6vw, 16px);
+  line-height: 1.7;
+  margin: 0;
+}
+.greeting-wave { display: inline-block; font-size: .8em; }
+.welcome-caption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #caeeec;
+  font-size: 13px;
+  font-weight: 650;
+  margin-top: 22px;
+}
+.welcome-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: #75f2ce;
+  border: 1px solid #75f2ce;
+  border-radius: 50%;
+  font-weight: 900;
+}
+.welcome-sparkle {
+  position: absolute;
+  top: 19px;
+  right: 28px;
+  font-size: 37px;
+  color: #ffe39f;
+  line-height: 1;
+}
+
+.ventro-dashboard-features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+  margin-top: 24px;
+}
+.ventro-feature-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 24px;
+  min-height: 195px;
+  background: rgba(255,255,255,.97);
+  border: 1px solid #d7e5f6;
+  border-radius: 19px;
+  box-shadow: 0 10px 28px rgba(22, 64, 121, .045);
+  text-decoration: none;
+  color: #173050;
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+a.ventro-feature-card:hover {
+  border-color: #96bffa;
+  transform: translateY(-4px);
+  box-shadow: 0 20px 37px rgba(22, 64, 121, .13);
+}
+.ventro-feature-card .feature-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #e7f1ff;
+  color: #1769e0;
+  margin-bottom: 7px;
+}
+.ventro-feature-card .feature-title {
+  display: block;
+  color: #183455;
+  font-size: 18px;
+  font-weight: 790;
+  line-height: 1.25;
+}
+.ventro-feature-card .feature-description {
+  display: block;
+  color: #677d9b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.ventro-feature-card .feature-action {
+  color: #1769e0;
+  font-weight: 790;
+  font-size: 12px;
+  margin-top: auto;
+}
+.ventro-feature-card .feature-coming {
+  color: #94a4ba;
+  font-weight: 650;
+  font-size: 12px;
+  margin-top: auto;
+}
+.ventro-feature-card.feature-disabled {
+  cursor: default;
+}
+.ventro-feature-card.feature-disabled .feature-icon {
+  background: #f0f5fb;
+  color: #7b9abe;
+}
+.ventro-feature-card.feature-disabled .feature-title { color: #49617d; }
+.dashboard-footnote {
+  color: #8ca0ba;
+  text-align: center;
+  font-size: 12px;
+  margin: 34px 0 0;
+}
+@media (max-width: 650px) {
+  .ventro-dashboard-page { padding: 20px 14px 55px; }
+  .ventro-welcome { border-radius: 19px; padding: 27px 21px; min-height: 250px; }
+  .ventro-welcome h1, .ventro-dashboard-page .ventro-welcome h1 { font-size: 29px; }
+  .ventro-welcome-kicker { font-size: 10px; }
+  .ventro-dashboard-features { grid-template-columns: 1fr; gap: 13px; margin-top: 16px; }
+  .ventro-feature-card { min-height: 155px; padding: 20px; }
+  .ventro-topbar .topbar-role { font-size: 11px; padding: 7px; }
+  .ventro-topbar .topbar-logout { padding: 8px 10px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ventro-feature-card { transition: none; }
+  a.ventro-feature-card:hover { transform: none; }
+}
