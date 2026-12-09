@@ -1,8 +1,10 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import "./ProfessionalPhotos.css";
 
 const API = "http://localhost:3000/api/professionals";
+
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const initialForm = {
   serviceCategory: "electrician",
@@ -12,6 +14,7 @@ const initialForm = {
   serviceArea: "",
   phone: "",
   description: "",
+  profileImage: "",
 };
 
 function ProfessionalProfile() {
@@ -19,13 +22,12 @@ function ProfessionalProfile() {
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [readingImage, setReadingImage] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   const token = sessionStorage.getItem("token");
-
   let user = null;
-
   try {
     user = JSON.parse(sessionStorage.getItem("user"));
   } catch {
@@ -38,33 +40,23 @@ function ProfessionalProfile() {
         setLoading(false);
         return;
       }
-
       try {
         const response = await fetch(`${API}/mine`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         });
-
         const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            data.message || "Failed to load your profile"
-          );
-        }
-
+        if (!response.ok) throw new Error(data.message || "Failed to load your profile");
         if (data && data._id) {
           setForm({
-            serviceCategory: data.serviceCategory,
+            serviceCategory: data.serviceCategory || "electrician",
             skills: (data.skills || []).join(", "),
-            experienceYears: data.experienceYears,
-            city: data.city,
+            experienceYears: data.experienceYears ?? 0,
+            city: data.city || "",
             serviceArea: data.serviceArea || "",
-            phone: data.phone,
+            phone: data.phone || "",
             description: data.description || "",
+            profileImage: data.profileImage || "",
           });
-
           setSaved(data.active === true);
         }
       } catch (err) {
@@ -73,32 +65,82 @@ function ProfessionalProfile() {
         setLoading(false);
       }
     }
-
     loadProfile();
   }, [token]);
 
   function handleChange(event) {
     const { name, value } = event.target;
+    setForm((previous) => ({ ...previous, [name]: value }));
+  }
 
-    setForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+  async function handlePhotoChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setMessage("");
+    setError("");
+    event.target.value = "";
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setError("Please choose a JPG, PNG or WebP photo.");
+      return;
+    }
+    if (file.size > 8_000_000) {
+      setError("Please select a picture under 8 MB. Large photos are automatically optimized.");
+      return;
+    }
+
+    setReadingImage(true);
+    try {
+      const inputData = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Cannot read that image."));
+        reader.readAsDataURL(file);
+      });
+      if (typeof inputData !== "string") throw new Error("Cannot read the picture.");
+
+      // Automatically resize large photos so Express and MongoDB accept them.
+      let output = inputData;
+      if (file.size > 900_000) {
+        const img = await new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error("Cannot open that image."));
+          image.src = inputData;
+        });
+        const scale = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Photo processing is unavailable in this browser.");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        output = canvas.toDataURL("image/jpeg", 0.78);
+      }
+      if (output.length > 1_300_000) {
+        throw new Error("Photo remains too large. Please choose another JPG, PNG or WebP.");
+      }
+      setForm((previous) => ({ ...previous, profileImage: output }));
+      setMessage("Picture selected. Click Save Profile to upload it to Ventro.");
+    } catch (error) {
+      setError(error.message || "Could not prepare the picture.");
+    } finally {
+      setReadingImage(false);
+    }
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-
     setMessage("");
     setError("");
+    if (readingImage) return;
     setSaving(true);
 
     const profileData = {
       ...form,
-      skills: form.skills
-        .split(",")
-        .map((skill) => skill.trim())
-        .filter(Boolean),
+      skills: form.skills.split(",").map((skill) => skill.trim()).filter(Boolean),
       experienceYears: Number(form.experienceYears),
     };
 
@@ -111,17 +153,14 @@ function ProfessionalProfile() {
         },
         body: JSON.stringify(profileData),
       });
-
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to save profile"
-        );
+      if (!response.ok) throw new Error(data.message || "Failed to save profile");
+      // Detect the common case where the frontend was updated but backend was not.
+      if (profileData.profileImage && !data.professional?.profileImage) {
+        throw new Error("Profile details saved, but the backend did not store your photo. Update the backend files and restart npm start.");
       }
-
       setSaved(true);
-      setMessage("Your profile has been saved successfully!");
+      setMessage("Profile and photo saved successfully. Your photo will appear in Explore Experts.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -130,84 +169,72 @@ function ProfessionalProfile() {
   }
 
   async function handleDelete() {
-    const confirmed = window.confirm(
-      "Are you sure you want to remove your profile?"
-    );
-
-    if (!confirmed) return;
-
+    if (!window.confirm("Remove your profile from public search?")) return;
     setMessage("");
     setError("");
-
     try {
       const response = await fetch(`${API}/mine`, {
         method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       });
-
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Failed to remove profile"
-        );
-      }
-
+      if (!response.ok) throw new Error(data.message || "Could not remove profile");
       setSaved(false);
-      setMessage("Your profile has been removed from search.");
+      setMessage("Your profile has been removed from public search.");
     } catch (err) {
       setError(err.message);
     }
   }
 
   if (!token || !user) {
-    return (
-      <main style={styles.page}>
-        <h2>Please log in first</h2>
-        <Link to="/login">Go to Login</Link>
-      </main>
-    );
+    return <main className="ventro-profile-page"><h2>Please log in first</h2><Link to="/login">Go to Login</Link></main>;
   }
-
   if (user.role !== "professional") {
-    return (
-      <main style={styles.page}>
-        <h2>Professional Accounts Only</h2>
-        <p>Only professional accounts can manage profiles.</p>
-        <Link to="/dashboard">Back to Dashboard</Link>
-      </main>
-    );
+    return <main className="ventro-profile-page"><h2>Professional Accounts Only</h2><Link to="/dashboard">Back to Dashboard</Link></main>;
   }
-
   if (loading) {
-    return (
-      <main style={styles.page}>
-        <p>Loading your profile...</p>
-      </main>
-    );
+    return <main className="ventro-profile-page"><p>Loading your profile...</p></main>;
   }
 
   return (
-    <main style={styles.page}>
-      <div style={styles.card}>
-        <h1 style={styles.title}>My Professional Profile</h1>
+    <main className="ventro-profile-page">
+      <div className="ventro-profile-panel">
+        <Link to="/dashboard" className="ventro-profile-back">← Back to Dashboard</Link>
+        <h1>My Professional Profile</h1>
+        <p className="ventro-profile-subtitle">Customers will see this information when browsing Ventro.</p>
 
-        <p style={styles.subtitle}>
-          Manage the information customers see on Ventro.
-        </p>
+        <form onSubmit={handleSubmit} className="ventro-profile-form">
+          <section className="ventro-photo-section" aria-label="Profile picture">
+            <div className="ventro-photo-frame">
+              {form.profileImage ? (
+                <img src={form.profileImage} alt="Your profile preview" className="ventro-photo" />
+              ) : (
+                <span className="ventro-photo-placeholder" aria-label="No profile photo">👤</span>
+              )}
+            </div>
+            <div className="ventro-photo-controls">
+              <h2>Profile Picture</h2>
+              <p>Choose a clear JPG, PNG or WebP. Images under 8 MB are optimized automatically.</p>
+              <label htmlFor="profile-photo" className="ventro-photo-label">Upload photo</label>
+              <input
+                id="profile-photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handlePhotoChange}
+                className="ventro-photo-file"
+                disabled={saving || readingImage}
+              />
+              {form.profileImage && (
+                <button type="button" className="ventro-photo-remove" onClick={() => setForm((previous) => ({ ...previous, profileImage: "" }))}>
+                  Remove photo
+                </button>
+              )}
+              {readingImage && <p role="status">Preparing photo...</p>}
+            </div>
+          </section>
 
-        <form onSubmit={handleSubmit} style={styles.form}>
           <label htmlFor="category">Service Category</label>
-
-          <select
-            id="category"
-            name="serviceCategory"
-            value={form.serviceCategory}
-            onChange={handleChange}
-            style={styles.input}
-          >
+          <select id="category" name="serviceCategory" value={form.serviceCategory} onChange={handleChange} required>
             <option value="electrician">Electrician</option>
             <option value="plumber">Plumber</option>
             <option value="carpenter">Carpenter</option>
@@ -216,188 +243,34 @@ function ProfessionalProfile() {
           </select>
 
           <label htmlFor="skills">Skills</label>
-
-          <input
-            id="skills"
-            name="skills"
-            placeholder="Installation, Repair, Maintenance"
-            value={form.skills}
-            onChange={handleChange}
-            style={styles.input}
-          />
+          <input id="skills" name="skills" placeholder="Installation, Repair, Maintenance" value={form.skills} onChange={handleChange} />
 
           <label htmlFor="experience">Years of Experience</label>
-
-          <input
-            id="experience"
-            name="experienceYears"
-            type="number"
-            min="0"
-            value={form.experienceYears}
-            onChange={handleChange}
-            style={styles.input}
-            required
-          />
+          <input id="experience" name="experienceYears" type="number" min="0" value={form.experienceYears} onChange={handleChange} required />
 
           <label htmlFor="city">City</label>
-
-          <input
-            id="city"
-            name="city"
-            placeholder="Cairo"
-            value={form.city}
-            onChange={handleChange}
-            style={styles.input}
-            required
-          />
+          <input id="city" name="city" placeholder="Cairo" value={form.city} onChange={handleChange} required />
 
           <label htmlFor="area">Service Area</label>
-
-          <input
-            id="area"
-            name="serviceArea"
-            placeholder="Heliopolis, Nasr City"
-            value={form.serviceArea}
-            onChange={handleChange}
-            style={styles.input}
-          />
+          <input id="area" name="serviceArea" placeholder="Heliopolis, Nasr City" value={form.serviceArea} onChange={handleChange} />
 
           <label htmlFor="phone">Phone Number</label>
-
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            placeholder="01XXXXXXXXX"
-            value={form.phone}
-            onChange={handleChange}
-            style={styles.input}
-            required
-          />
+          <input id="phone" name="phone" type="tel" placeholder="01XXXXXXXXX" value={form.phone} onChange={handleChange} required />
 
           <label htmlFor="description">Description</label>
+          <textarea id="description" name="description" rows={4} placeholder="Describe your professional services" value={form.description} onChange={handleChange} />
 
-          <textarea
-            id="description"
-            name="description"
-            rows={4}
-            placeholder="Describe your professional services"
-            value={form.description}
-            onChange={handleChange}
-            style={styles.input}
-          />
-
-          <button
-            type="submit"
-            disabled={saving}
-            style={styles.saveButton}
-          >
+          <button type="submit" className="ventro-profile-save" disabled={saving || readingImage}>
             {saving ? "Saving..." : "Save Profile"}
           </button>
         </form>
 
-        {saved && (
-          <button
-            type="button"
-            onClick={handleDelete}
-            style={styles.deleteButton}
-          >
-            Remove Profile
-          </button>
-        )}
-
-        {message && (
-          <p role="status" style={styles.success}>
-            {message}
-          </p>
-        )}
-
-        {error && (
-          <p role="alert" style={styles.error}>
-            {error}
-          </p>
-        )}
-
-        <Link to="/dashboard">Back to Dashboard</Link>
+        {saved && <button type="button" onClick={handleDelete} className="ventro-profile-delete">Remove Profile from Search</button>}
+        {message && <p role="status" className="ventro-profile-success">{message}</p>}
+        {error && <p role="alert" className="ventro-profile-error">{error}</p>}
       </div>
     </main>
   );
 }
-
-const styles = {
-  page: {
-    minHeight: "100vh",
-    padding: "40px 20px",
-    background: "#f4f7fc",
-    color: "#172b4d",
-  },
-
-  card: {
-    maxWidth: "600px",
-    margin: "0 auto",
-    padding: "35px",
-    background: "#ffffff",
-    borderRadius: "16px",
-    boxShadow: "0 5px 20px rgba(0, 0, 0, 0.08)",
-  },
-
-  title: {
-    color: "#172b4d",
-    fontSize: "30px",
-    marginBottom: "12px",
-  },
-
-  subtitle: {
-    color: "#63758c",
-    marginBottom: "25px",
-  },
-
-  form: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "12px",
-    textAlign: "left",
-  },
-
-  input: {
-    width: "100%",
-    padding: "12px",
-    border: "1px solid #d2dbea",
-    borderRadius: "8px",
-    fontSize: "15px",
-    background: "#ffffff",
-    color: "#172b4d",
-  },
-
-  saveButton: {
-    background: "#1769e0",
-    color: "#ffffff",
-    padding: "13px",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-    marginTop: "10px",
-  },
-
-  deleteButton: {
-    background: "#c62828",
-    color: "#ffffff",
-    padding: "12px",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-    margin: "20px 0",
-  },
-
-  success: {
-    color: "#16803c",
-    margin: "15px 0",
-  },
-
-  error: {
-    color: "#c62828",
-    margin: "15px 0",
-  },
-};
 
 export default ProfessionalProfile;

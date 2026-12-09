@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import "./ProfessionalPhotos.css";
+import "./Booking.css";
+import ProfessionalReviews from "./ProfessionalReviews.jsx";
 
 const API = "http://localhost:3000/api/professionals";
 
@@ -13,7 +16,6 @@ function BrowseProfessionals() {
   async function loadProfessionals(filters = {}) {
     setLoading(true);
     setError("");
-
     try {
       const params = new URLSearchParams();
       if (filters.category) params.set("category", filters.category);
@@ -31,9 +33,7 @@ function BrowseProfessionals() {
     }
   }
 
-  useEffect(() => {
-    loadProfessionals();
-  }, []);
+  useEffect(() => { loadProfessionals(); }, []);
 
   function search(event) {
     event.preventDefault();
@@ -49,7 +49,7 @@ function BrowseProfessionals() {
       <main className="browse-content">
         <span className="section-eyebrow">FIND THE RIGHT PROFESSIONAL</span>
         <h1>Explore trusted home services</h1>
-        <p>Browse real professional profiles saved in Ventro.</p>
+        <p>Browse professional profiles created by real Ventro users.</p>
 
         <form className="search-form" onSubmit={search}>
           <label htmlFor="category-filter">Service</label>
@@ -74,16 +74,36 @@ function BrowseProfessionals() {
         <div className="professionals-grid">
           {professionals.map((professional) => (
             <article className="professional-card" key={professional._id}>
-              <div className="professional-avatar" aria-hidden="true">🧰</div>
-              <div>
-                <h2>{professional.user?.name || "Professional"}</h2>
-                <p className="professional-category">{professional.serviceCategory}</p>
+              <div className="ventro-professional-heading">
+                <div className="ventro-browse-avatar">
+                  {professional.profileImage ? (
+                    <img
+                      src={professional.profileImage}
+                      alt={`${professional.user?.name || "Professional"} profile`}
+                      className="ventro-browse-photo"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="ventro-browse-fallback" aria-hidden="true">👤</span>
+                  )}
+                </div>
+                <div>
+                  <h2>{professional.user?.name || "Professional"}</h2>
+                  <p className="professional-category">{professional.serviceCategory}</p>
+                </div>
               </div>
               <p>📍 {professional.city}{professional.serviceArea ? ` · ${professional.serviceArea}` : ""}</p>
               <p>🕒 {professional.experienceYears} years of experience</p>
               {professional.skills?.length > 0 && <p>Skills: {professional.skills.join(", ")}</p>}
               {professional.description && <p>{professional.description}</p>}
               {professional.phone && <p>Contact: {professional.phone}</p>}
+              <ProfessionalReviews professionalId={professional._id} />
+              <div className="ventro-book-actions">
+                <Link to={`/book/${professional._id}`} className="ventro-book-button">
+                  Book Now →
+                </Link>
+                <span className="ventro-book-hint">Select a date and describe your job</span>
+              </div>
             </article>
           ))}
         </div>

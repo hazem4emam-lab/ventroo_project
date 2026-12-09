@@ -12,6 +12,12 @@ import Register from "./pages/Register.jsx";
 import Login from "./pages/Login.jsx";
 import ProfessionalProfile from "./pages/ProfessionalProfile.jsx";
 import BrowseProfessionals from "./pages/BrowseProfessionals.jsx";
+import BookProfessional from "./pages/BookProfessional.jsx";
+import MyBookings from "./pages/MyBookings.jsx";
+import ManageRequests from "./pages/ManageRequests.jsx";
+import Reviews from "./pages/Reviews.jsx";
+import ProfessionalReviewsPage from "./pages/ProfessionalReviewsPage.jsx";
+import Favorites from "./pages/Favorites.jsx";
 import "./App.css";
 import "./Dashboard.css";
 
@@ -198,15 +204,15 @@ function DashboardIcon({ name }) {
 const customerCards = [
   { icon: "search", title: "Explore Experts", detail: "Find your specialist", to: "/professionals" },
   { icon: "heart", title: "Saved Workers", detail: "Your favourites", soon: true },
-  { icon: "calendar", title: "My Bookings", detail: "Track your services", soon: true },
-  { icon: "star", title: "My Reviews", detail: "Your feedback", soon: true },
+  { icon: "calendar", title: "My Bookings", detail: "Track your services", to: "/bookings" },
+  { icon: "star", title: "My Reviews", detail: "Your feedback", to: "/reviews" },
 ];
 
 const professionalCards = [
   { icon: "briefcase", title: "My Professional Profile", detail: "Manage your skills and profile", to: "/professional/profile" },
-  { icon: "inbox", title: "Incoming Requests", detail: "Requests from customers", soon: true },
-  { icon: "check", title: "Manage Jobs", detail: "Accept and complete services", soon: true },
-  { icon: "message", title: "Customer Reviews", detail: "Feedback on your work", soon: true },
+  { icon: "inbox", title: "Incoming Requests", detail: "Requests from customers", to: "/professional/requests" },
+  { icon: "check", title: "Manage Jobs", detail: "Accept and complete services", to: "/professional/requests" },
+  { icon: "message", title: "Customer Reviews", detail: "Feedback on your work", to: "/professional/reviews" },
 ];
 
 function Dashboard() {
@@ -278,7 +284,14 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/professionals" element={<ProtectedRoute role="customer"><BrowseProfessionals /></ProtectedRoute>} />
+        <Route path="/book/:professionalId" element={<ProtectedRoute role="customer"><BookProfessional /></ProtectedRoute>} />
+        <Route path="/bookings" element={<ProtectedRoute role="customer"><MyBookings /></ProtectedRoute>} />
+        <Route path="/professional/requests" element={<ProtectedRoute role="professional"><ManageRequests /></ProtectedRoute>} />
+        <Route path="/reviews" element={<ProtectedRoute role="customer"><Reviews /></ProtectedRoute>} />
+        <Route path="/professional/reviews" element={<ProtectedRoute role="professional"><ProfessionalReviewsPage /></ProtectedRoute>} />
         <Route path="/professional/profile" element={<ProtectedRoute role="professional"><ProfessionalProfile /></ProtectedRoute>} />
+        <Route path="/favorites" element={<ProtectedRoute role="customer"><Favorites /></ProtectedRoute>} />
+        <Route path="/professional/favorites" element={<ProtectedRoute role="professional"><Favorites /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
