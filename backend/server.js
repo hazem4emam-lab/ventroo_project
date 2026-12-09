@@ -1,4 +1,3 @@
-
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -34,11 +33,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/professionals", professionalRoutes);
 app.use("/api/service-requests", serviceRequestRoutes);
 app.use("/api/manage-requests", manageRequestsRoutes);
-
-// Reviews API
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/favorites", favoriteRoutes);
 
-// Unknown API routes return JSON
+// Unknown API routes must return JSON rather than an HTML 404 page.
 app.use("/api", (req, res) => {
   res.status(404).json({
     message: `API route not found: ${req.method} ${req.originalUrl}`,
@@ -65,7 +63,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 async function startServer() {
   try {
@@ -78,6 +76,7 @@ async function startServer() {
     app.listen(PORT, () => {
       console.log(`Ventro backend running on port ${PORT}`);
       console.log("Reviews API mounted at /api/reviews");
+      console.log("Favourites API mounted at /api/favorites");
     });
   } catch (error) {
     console.error("Startup error:", error);

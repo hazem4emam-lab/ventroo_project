@@ -203,7 +203,7 @@ function DashboardIcon({ name }) {
 
 const customerCards = [
   { icon: "search", title: "Explore Experts", detail: "Find your specialist", to: "/professionals" },
-  { icon: "heart", title: "Saved Workers", detail: "Your favourites", soon: true },
+  { icon: "heart", title: "Saved Workers", detail: "Your favourites", to: "/favorites" },
   { icon: "calendar", title: "My Bookings", detail: "Track your services", to: "/bookings" },
   { icon: "star", title: "My Reviews", detail: "Your feedback", to: "/reviews" },
 ];
@@ -291,7 +291,6 @@ function App() {
         <Route path="/professional/reviews" element={<ProtectedRoute role="professional"><ProfessionalReviewsPage /></ProtectedRoute>} />
         <Route path="/professional/profile" element={<ProtectedRoute role="professional"><ProfessionalProfile /></ProtectedRoute>} />
         <Route path="/favorites" element={<ProtectedRoute role="customer"><Favorites /></ProtectedRoute>} />
-        <Route path="/professional/favorites" element={<ProtectedRoute role="professional"><Favorites /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

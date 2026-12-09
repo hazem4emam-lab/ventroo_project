@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import "./ProfessionalPhotos.css";
 import "./Booking.css";
 import ProfessionalReviews from "./ProfessionalReviews.jsx";
+import SaveFavoriteButton from "../components/SaveFavoriteButton.jsx";
 
 const API = "http://localhost:3000/api/professionals";
 
@@ -98,6 +99,7 @@ function BrowseProfessionals() {
               {professional.description && <p>{professional.description}</p>}
               {professional.phone && <p>Contact: {professional.phone}</p>}
               <ProfessionalReviews professionalId={professional._id} />
+              <SaveFavoriteButton professionalId={professional._id} />
               <div className="ventro-book-actions">
                 <Link to={`/book/${professional._id}`} className="ventro-book-button">
                   Book Now →
