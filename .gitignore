@@ -1,2 +1,21 @@
-node_modules
+# Dependencies and generated files
+node_modules/
+dist/
+coverage/
+
+# Private environment files. Keep real credentials ONLY in backend/.env.
 .env
+.env.*
+**/.env
+**/.env.*
+
+# Safe, empty environment templates are allowed on GitHub.
+!.env.example
+!**/.env.example
+
+# Private keys and local backups
+*.pem
+*.key
+*.p12
+*.pfx
+*.bak

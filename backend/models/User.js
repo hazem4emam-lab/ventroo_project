@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
@@ -18,6 +17,7 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true,
+      select: false, // Do not include password hashes in ordinary queries.
     },
     role: {
       type: String,
@@ -27,5 +27,13 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Defense in depth: never serialize a password hash to JSON.
+userSchema.set("toJSON", {
+  transform(_doc, object) {
+    delete object.password;
+    return object;
+  },
+});
 
 export default mongoose.model("User", userSchema);

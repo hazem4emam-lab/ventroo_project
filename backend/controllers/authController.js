@@ -1,4 +1,3 @@
-
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
@@ -96,9 +95,10 @@ export async function login(req, res) {
       });
     }
 
+    // Passwords are excluded by default; fetch the hash only for login.
     const user = await User.findOne({
       email: email.trim().toLowerCase(),
-    });
+    }).select("+password");
 
     if (!user) {
       return res.status(401).json({
@@ -106,10 +106,7 @@ export async function login(req, res) {
       });
     }
 
-    const valid = await bcrypt.compare(
-      password,
-      user.password
-    );
+    const valid = await bcrypt.compare(password, user.password);
 
     if (!valid) {
       return res.status(401).json({
