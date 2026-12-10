@@ -189,6 +189,12 @@ The API runs on http://localhost:3000.
 | `MONGODB_URI` | The connection string of your MongoDB Atlas database |
 | `JWT_SECRET` | Any long random text, used to sign login tokens |
 | [Any other variable] | [What it is] |
+To generate a strong JWT_SECRET, run:
+
+bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+
+backend/.env holds real credentials. It is listed in .gitignore and must never be committed.
 
 ### Front end
 
